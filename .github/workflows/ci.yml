@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '2.4.0'
+      - run: npm ci
+      - name: Start local QuickPizza
+        run: docker run -d --name quickpizza -p 3333:3333 ghcr.io/grafana/quickpizza-local:latest
+      - name: Wait for QuickPizza readiness
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:3333/ready > /dev/null; then
+              echo "QuickPizza is ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "QuickPizza did not become ready in time"
+          docker logs quickpizza
+          exit 1
+      - name: Run smoke suite
+        env:
+          BASE_URL: http://localhost:3333
+        run: npm run smoke
+      - name: Add summary to job output
+        if: always()
+        run: |
+          if [ -f reports/smoke.summary.md ]; then
+            cat reports/smoke.summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: smoke-reports
+          path: reports/
+          if-no-files-found: warn

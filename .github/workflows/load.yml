@@ -1,0 +1,120 @@
+name: Load tests
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Suite to run
+        type: choice
+        options:
+          - load
+          - smoke
+          - stress
+          - spike
+          - soak
+        default: load
+      base_url:
+        description: Target base URL
+        type: string
+        default: https://quickpizza.grafana.com
+      vus:
+        description: Virtual users override (load/soak)
+        type: string
+        required: false
+      duration:
+        description: Duration override, e.g. 30s or 2m (load/soak)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  local-load:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '2.4.0'
+      - run: npm ci
+      - name: Start local QuickPizza
+        run: docker run -d --name quickpizza -p 3333:3333 ghcr.io/grafana/quickpizza-local:latest
+      - name: Wait for QuickPizza readiness
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:3333/ready > /dev/null; then
+              echo "QuickPizza is ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "QuickPizza did not become ready in time"
+          docker logs quickpizza
+          exit 1
+      - name: Run load suite against local QuickPizza
+        env:
+          BASE_URL: http://localhost:3333
+        run: npm run load
+      - name: Add summary to job output
+        if: always()
+        run: |
+          if [ -f reports/load.summary.md ]; then
+            cat reports/load.summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: local-load-reports
+          path: reports/
+          if-no-files-found: warn
+
+  public-load:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '2.4.0'
+      - run: npm ci
+      - name: Run selected suite
+        env:
+          SUITE: ${{ inputs.suite }}
+          TARGET_URL: ${{ inputs.base_url }}
+          VUS_INPUT: ${{ inputs.vus }}
+          DURATION_INPUT: ${{ inputs.duration }}
+        run: |
+          args=("$SUITE" --target "$TARGET_URL")
+          if [ -n "$VUS_INPUT" ]; then
+            args+=(--vus "$VUS_INPUT")
+          fi
+          if [ -n "$DURATION_INPUT" ]; then
+            args+=(--duration "$DURATION_INPUT")
+          fi
+          node scripts/run.mjs "${args[@]}"
+      - name: Add summary to job output
+        if: always()
+        run: |
+          for f in reports/*.summary.md; do
+            if [ -f "$f" ]; then
+              cat "$f" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: k6-reports
+          path: reports/
+          if-no-files-found: warn
