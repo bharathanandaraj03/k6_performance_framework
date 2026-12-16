@@ -1,4 +1,5 @@
 import { parseDurationSeconds } from '../lib/duration.ts';
+import { parseUrl } from '../lib/url.ts';
 
 export const DEFAULT_BASE_URL = 'https://quickpizza.grafana.com';
 
@@ -10,17 +11,14 @@ export interface RuntimeEnv {
 }
 
 export function normalizeBaseUrl(raw: string): string {
-  const trimmed = raw.trim();
-  let url: URL;
-  try {
-    url = new URL(trimmed);
-  } catch {
+  const parsed = parseUrl(raw);
+  if (!parsed) {
     throw new Error(`Invalid BASE_URL "${raw}": must be a valid absolute URL`);
   }
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
     throw new Error(`Invalid BASE_URL "${raw}": only http and https are supported`);
   }
-  return url.toString().replace(/\/+$/, '');
+  return parsed.href;
 }
 
 export function readEnv(env: Record<string, string | undefined> = __ENV): RuntimeEnv {

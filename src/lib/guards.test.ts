@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { assertPublicLoadSafe, isPublicTarget } from './guards.ts';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 const publicPlan = {
   baseUrl: 'https://quickpizza.grafana.com',
@@ -25,6 +29,16 @@ describe('isPublicTarget', () => {
   ])('does not match %s', (url) => expect(isPublicTarget(url)).toBe(false));
 
   it('throws on invalid URLs', () => {
+    expect(() => isPublicTarget('not-a-url')).toThrow(/Invalid base URL/);
+  });
+
+  it('classifies hosts without a global URL constructor (k6 runtime)', () => {
+    vi.stubGlobal('URL', undefined);
+    expect(isPublicTarget('https://QUICKPIZZA.GRAFANA.COM./')).toBe(true);
+    expect(isPublicTarget('https://quickpizza.grafana.com/api/pizza?x=1')).toBe(true);
+    expect(isPublicTarget('http://localhost:3333')).toBe(false);
+    expect(isPublicTarget('https://quickpizza.grafana.com@evil.test')).toBe(false);
+    expect(isPublicTarget('https://evil.test@quickpizza.grafana.com')).toBe(true);
     expect(() => isPublicTarget('not-a-url')).toThrow(/Invalid base URL/);
   });
 });

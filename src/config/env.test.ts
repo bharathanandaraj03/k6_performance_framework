@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_BASE_URL, normalizeBaseUrl, readEnv } from './env.ts';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('normalizeBaseUrl', () => {
   it('strips trailing slashes and normalizes', () => {
@@ -9,6 +13,24 @@ describe('normalizeBaseUrl', () => {
     expect(normalizeBaseUrl('HTTP://LocalHost:3333/')).toBe('http://localhost:3333');
   });
   it.each(['not-a-url', 'ftp://example.com', ''])('rejects %j', (raw) => {
+    expect(() => normalizeBaseUrl(raw)).toThrow(/Invalid BASE_URL/);
+  });
+  it('works without a global URL constructor (k6 runtime)', () => {
+    vi.stubGlobal('URL', undefined);
+    expect(normalizeBaseUrl('HTTP://LocalHost:3333/')).toBe('http://localhost:3333');
+    expect(normalizeBaseUrl('https://quickpizza.grafana.com///')).toBe(
+      'https://quickpizza.grafana.com',
+    );
+  });
+  it.each([
+    'not-a-url',
+    'ftp://example.com',
+    '',
+    'https://',
+    'http://exa mple.com',
+    'http://example.com:99999',
+  ])('rejects %j without a global URL constructor', (raw) => {
+    vi.stubGlobal('URL', undefined);
     expect(() => normalizeBaseUrl(raw)).toThrow(/Invalid BASE_URL/);
   });
 });

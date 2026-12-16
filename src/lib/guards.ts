@@ -1,3 +1,5 @@
+import { parseUrl } from './url.ts';
+
 export const PUBLIC_HOST = 'quickpizza.grafana.com';
 export const PUBLIC_MAX_PEAK_VUS = 50;
 export const PUBLIC_MAX_DURATION_SECONDS = 300;
@@ -16,13 +18,11 @@ export interface LoadPlan {
  * public.
  */
 export function isPublicTarget(baseUrl: string): boolean {
-  let url: URL;
-  try {
-    url = new URL(baseUrl);
-  } catch {
+  const parsed = parseUrl(baseUrl);
+  if (!parsed) {
     throw new Error(`Invalid base URL "${baseUrl}"`);
   }
-  const hostname = url.hostname.toLowerCase().replace(/\.$/, '');
+  const hostname = parsed.hostname.replace(/\.$/, '');
   return hostname === PUBLIC_HOST;
 }
 
