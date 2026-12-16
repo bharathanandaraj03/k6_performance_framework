@@ -1,0 +1,29 @@
+{
+  "name": "k6-performance-framework",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Portfolio-grade k6 + TypeScript performance testing framework targeting QuickPizza",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "smoke": "node scripts/run.mjs smoke",
+    "load": "node scripts/run.mjs load",
+    "stress": "node scripts/run.mjs stress",
+    "spike": "node scripts/run.mjs spike",
+    "soak": "node scripts/run.mjs soak",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "observability:up": "docker compose -f observability/docker-compose.yml up -d",
+    "observability:down": "docker compose -f observability/docker-compose.yml down"
+  },
+  "devDependencies": {
+    "@types/k6": "^2.4.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
