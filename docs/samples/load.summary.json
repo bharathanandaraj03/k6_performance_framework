@@ -1,0 +1,57 @@
+{
+  "suite": "load",
+  "target": "https://quickpizza.grafana.com",
+  "runId": "k6_mxqaomo67kq0c986",
+  "passed": true,
+  "durationMs": 65207.5249,
+  "thresholds": [
+    {
+      "metric": "http_req_duration",
+      "threshold": "p(95)<3000",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration",
+      "threshold": "p(99)<5000",
+      "ok": true
+    },
+    {
+      "metric": "business_flow_success",
+      "threshold": "rate>0.99",
+      "ok": true
+    },
+    {
+      "metric": "checks",
+      "threshold": "rate>0.99",
+      "ok": true
+    },
+    {
+      "metric": "rating_submission_duration",
+      "threshold": "p(95)<3000",
+      "ok": true
+    },
+    {
+      "metric": "http_req_failed",
+      "threshold": "rate<0.01",
+      "ok": true
+    },
+    {
+      "metric": "pizza_recommendation_duration",
+      "threshold": "p(95)<3000",
+      "ok": true
+    }
+  ],
+  "metrics": {
+    "http_requests_count": 461,
+    "http_req_failed_rate": 0,
+    "checks_rate": 1,
+    "http_req_duration_p95_ms": 499.1838,
+    "http_req_duration_p99_ms": 586.2782199999998,
+    "business_flow_success_rate": 1,
+    "business_flow_duration_p95_ms": 3314.2,
+    "pizza_recommendation_duration_p95_ms": 520.35202,
+    "rating_submission_duration_p95_ms": 455.26536,
+    "pizzas_generated_count": 229,
+    "ratings_submitted_count": 229
+  }
+}
