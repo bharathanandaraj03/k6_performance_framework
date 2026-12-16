@@ -35,8 +35,9 @@ export function readEnv(env: Record<string, string | undefined> = __ENV): Runtim
 
   let durationOverride: string | undefined;
   if (env.DURATION !== undefined && env.DURATION !== '') {
-    parseDurationSeconds(env.DURATION);
-    durationOverride = env.DURATION.trim();
+    const normalizedDuration = env.DURATION.replace(/\s+/g, '');
+    parseDurationSeconds(normalizedDuration);
+    durationOverride = normalizedDuration;
   }
 
   return { baseUrl, allowPublicLoad, vusOverride, durationOverride };

@@ -34,7 +34,7 @@ export function createSession(baseUrl: string, deps: SessionDeps): AuthSession {
   for (let attempt = 0; attempt < AUTH_POLICY.maxRegisterAttempts; attempt += 1) {
     const credentials = makeCredentials(deps.now() + attempt, deps.random);
     const registerRes = deps.postJson(joinUrl(baseUrl, '/api/users'), credentials, {
-      tags: { step: 'register' },
+      tags: { step: 'register', journey: 'session' },
       expectedStatuses: [201, 400],
     });
 
@@ -49,7 +49,7 @@ export function createSession(baseUrl: string, deps: SessionDeps): AuthSession {
 
     for (let loginAttempt = 0; loginAttempt < AUTH_POLICY.maxLoginAttempts; loginAttempt += 1) {
       const loginRes = deps.postJson(joinUrl(baseUrl, '/api/users/token/login'), credentials, {
-        tags: { step: 'login' },
+        tags: { step: 'login', journey: 'session' },
         expectedStatuses: [200, 401],
       });
 
@@ -90,7 +90,7 @@ export function logout(baseUrl: string, token: string, deps: Pick<SessionDeps, '
       {},
       {
         token,
-        tags: { step: 'logout' },
+        tags: { step: 'logout', journey: 'session' },
         expectedStatuses: [200, 401],
       },
     );

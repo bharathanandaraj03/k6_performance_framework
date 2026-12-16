@@ -59,6 +59,9 @@ describe('readEnv', () => {
       durationOverride: '30s',
     });
   });
+  it('normalizes whitespace out of DURATION for k6 scenario durations', () => {
+    expect(readEnv({ DURATION: ' 1m 30s ' }).durationOverride).toBe('1m30s');
+  });
   it('only treats exact "true" as allow', () => {
     expect(readEnv({ ALLOW_PUBLIC_LOAD: 'yes' }).allowPublicLoad).toBe(false);
   });

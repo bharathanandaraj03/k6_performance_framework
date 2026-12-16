@@ -4,7 +4,7 @@ import { apiUrl, postJson } from './http.ts';
 
 export function runContractChecks(baseUrl: string): void {
   const healthRes = http.get(apiUrl(baseUrl, '/healthz'), {
-    tags: { name: 'GET /healthz', step: 'contract_check' },
+    tags: { name: 'GET /healthz', step: 'contract_check', journey: 'contract' },
   });
   check(healthRes, {
     'healthz responds 200': (r) => r.status === 200,
@@ -21,7 +21,11 @@ export function runContractChecks(baseUrl: string): void {
       minNumberOfToppings: 2,
     },
     {
-      tags: { name: 'POST /api/pizza (unauthenticated)', step: 'contract_check' },
+      tags: {
+        name: 'POST /api/pizza (unauthenticated)',
+        step: 'contract_check',
+        journey: 'contract',
+      },
       expectedStatuses: [401],
     },
   );
@@ -33,7 +37,11 @@ export function runContractChecks(baseUrl: string): void {
     apiUrl(baseUrl, '/api/users/token/login'),
     { username: 'k6_invalid_user_probe', password: 'wrong-password' },
     {
-      tags: { name: 'POST /api/users/token/login (invalid)', step: 'contract_check' },
+      tags: {
+        name: 'POST /api/users/token/login (invalid)',
+        step: 'contract_check',
+        journey: 'contract',
+      },
       expectedStatuses: [401],
     },
   );

@@ -2,7 +2,7 @@
 // Cross-platform k6 runner for this repository. Usage:
 //   node scripts/run.mjs <smoke|load|stress|spike|soak> [options]
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -165,13 +165,20 @@ if (major < 1) {
   );
 }
 
+const reportExistedBefore = existsSync(reportPath);
+const reportMtimeBefore = reportExistedBefore ? statSync(reportPath).mtimeMs : 0;
+
 const runResult = spawnSync(k6Bin, ['run', ...outArgs, `tests/${suite}.ts`], {
   cwd: REPO_ROOT,
   env,
   stdio: 'inherit',
 });
 const exitCode = runResult.status ?? 1;
-if (!options.noReport && existsSync(reportPath)) {
+if (
+  !options.noReport &&
+  existsSync(reportPath) &&
+  (!reportExistedBefore || statSync(reportPath).mtimeMs !== reportMtimeBefore)
+) {
   process.stdout.write(`\nHTML report: reports/${suite}-report.html\n`);
 }
 process.exit(exitCode);

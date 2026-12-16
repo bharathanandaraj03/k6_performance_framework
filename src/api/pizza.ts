@@ -10,6 +10,6 @@ export function recommendPizza(
 ): Response {
   return postJson(apiUrl(baseUrl, '/api/pizza'), toRestrictionPayload(restrictions), {
     token,
-    tags: { name: 'POST /api/pizza', step: 'pizza_recommendation' },
+    tags: { name: 'POST /api/pizza', step: 'pizza_recommendation', journey: 'order_pizza' },
   });
 }

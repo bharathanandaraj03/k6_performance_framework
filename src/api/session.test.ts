@@ -62,13 +62,13 @@ describe('createSession', () => {
     expect(postJson).toHaveBeenCalledTimes(2);
     expect(postJson.mock.calls[0][0]).toBe('https://quickpizza.grafana.com/api/users');
     expect(postJson.mock.calls[0][2]).toEqual({
-      tags: { step: 'register' },
+      tags: { step: 'register', journey: 'session' },
       expectedStatuses: [201, 400],
     });
     expect(postJson.mock.calls[1][0]).toBe('https://quickpizza.grafana.com/api/users/token/login');
     expect(postJson.mock.calls[1][1]).toEqual(registerBody);
     expect(postJson.mock.calls[1][2]).toEqual({
-      tags: { step: 'login' },
+      tags: { step: 'login', journey: 'session' },
       expectedStatuses: [200, 401],
     });
     expect(sleep).not.toHaveBeenCalled();
@@ -172,7 +172,7 @@ describe('logout', () => {
     expect(postJson.mock.calls[0][1]).toEqual({});
     expect(postJson.mock.calls[0][2]).toEqual({
       token: 'tok-123',
-      tags: { step: 'logout' },
+      tags: { step: 'logout', journey: 'session' },
       expectedStatuses: [200, 401],
     });
   });

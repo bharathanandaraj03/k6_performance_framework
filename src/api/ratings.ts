@@ -12,7 +12,7 @@ export function submitRating(
     { pizza_id: pizzaId, stars },
     {
       token,
-      tags: { name: 'POST /api/ratings', step: 'rating_submission' },
+      tags: { name: 'POST /api/ratings', step: 'rating_submission', journey: 'order_pizza' },
     },
   );
 }
