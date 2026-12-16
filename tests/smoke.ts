@@ -4,6 +4,8 @@ import { readEnv } from '../src/config/env.ts';
 import { buildOptions } from '../src/config/options.ts';
 import type { AuthSession } from '../src/domain/types.ts';
 import { orderPizzaJourney } from '../src/journeys/order-pizza.ts';
+import type { K6SummaryData } from '../src/lib/summary.ts';
+import { summaryFor } from '../src/reporting/summary.ts';
 
 const env = readEnv();
 export const options = buildOptions('smoke', env);
@@ -19,4 +21,8 @@ export function teardown(session: AuthSession): void {
 export default function (session: AuthSession): void {
   orderPizzaJourney(env.baseUrl, session);
   runContractChecks(env.baseUrl);
+}
+
+export function handleSummary(data: K6SummaryData): Record<string, string> {
+  return summaryFor('smoke', data);
 }
